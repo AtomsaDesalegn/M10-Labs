@@ -6,18 +6,22 @@
   <button (click)="registerForClass()">Register for a Class (+3 credits)</button>
 </div>
 
-<h2>Course Catalog</h2>
+<h2 class="catalog-header">Course Catalog</h2>
 
-@if (availableCourses().length === 0) {
-  <p>No courses are available this term. Check back during registration.</p>
+@if (courseResource.isLoading()) {
+  <p>Fetching courses from the server...</p>
+} @else if (courseResource.error()) {
+  <p class="error">
+    Could not load courses. Make sure your .NET API is running.
+  </p>
 } @else {
-  @for (course of availableCourses(); track course.id) {
+  @for (course of courseResource.value()!; track course.id) {
     <tms-course-card
       [course]="course"
       (enrollClicked)="handleEnroll($event)">
     </tms-course-card>
   } @empty {
-    <p>No results match your search.</p>
+    <p>No courses are available this term. Check back during registration.</p>
   }
 }
 

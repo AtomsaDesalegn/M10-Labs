@@ -1,6 +1,9 @@
-import { Component, signal, computed } from '@angular/core';
+import { Component, signal, computed, inject } from '@angular/core';
 import { CourseCardComponent } from '../../ui/course-card/course-card-component';
 import { Course } from '../../models/course.model';
+import { rxResource } from '@angular/core/rxjs-interop';
+import { CourseService } from '../../services/course.service';
+
 @Component({
   selector: 'app-student-dashboard',
   standalone: true,
@@ -9,11 +12,16 @@ import { Course } from '../../models/course.model';
   styleUrl: './student-dashboard.component.scss',
 })
 export class StudentDashboardComponent {
+  private api = inject(CourseService);
   studentName = signal('Liya Kebede');
   earnedCredits = signal(45);
   graduationStatus = computed(() =>
     this.earnedCredits() >= 120 ? 'Eligible for Graduation' : 'In Progress',
   );
+
+  courseResource = rxResource({
+    stream: () => this.api.getAll(),
+  });
 
   selectedCourse = signal<Course | null>(null);
 

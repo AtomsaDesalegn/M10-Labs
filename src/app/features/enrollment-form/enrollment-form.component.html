@@ -1,0 +1,57 @@
+<div class="enrollment-container">
+  <h2>Course Enrollment</h2>
+
+  @if (submitted()) {
+    <p class="success-message">Enrollment submitted. Check the console for the payload.</p>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="submit()">
+      
+      <!-- Student ID -->
+      <div class="form-group">
+        <label for="studentId">Student ID</label>
+        <input id="studentId" formControlName="studentId" placeholder="STU-1234" />
+        @if (form.controls.studentId.touched && form.controls.studentId.invalid) {
+          <span class="error">Enter a valid Student ID (format: STU-0000)</span>
+        }
+      </div>
+
+      <!-- Course ID -->
+      <div class="form-group">
+        <label for="courseId">Course ID</label>
+        <input id="courseId" formControlName="courseId" />
+        @if (form.controls.courseId.touched && form.controls.courseId.invalid) {
+          <span class="error">Course ID is required</span>
+        }
+      </div>
+
+      <!-- Term -->
+      <div class="form-group">
+        <label for="term">Term</label>
+        <input id="term" formControlName="term" />
+      </div>
+
+      <!-- Notes -->
+      <div class="form-group">
+        <label for="notes">Notes (optional)</label>
+        <textarea id="notes" formControlName="notes"></textarea>
+      </div>
+
+      <!-- Backup Courses -->
+      <div class="form-group" formArrayName="backupCourses">
+        <h3>Backup Courses</h3>
+
+        @for (control of backups.controls; track $index) {
+          <div class="backup-row">
+            <!-- Bind directly to the numeric index ($index) using [formControlName] -->
+            <input [formControlName]="$index" placeholder="Backup Course ID" />
+            <button type="button" (click)="removeBackup($index)">Remove</button>
+          </div>
+        }
+
+        <button type="button" (click)="addBackup()">Add Backup Course</button>
+      </div>
+
+      <button type="submit">Confirm Enrollment</button>
+    </form>
+  }
+</div>
