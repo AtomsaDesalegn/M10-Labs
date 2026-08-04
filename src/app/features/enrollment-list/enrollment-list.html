@@ -1,0 +1,23 @@
+<!-- 1. Loading ሲሆን የሚታይ -->
+@if (store.isLoading()) {
+  <div>Loading enrollments...</div>
+}
+
+<!-- 2. የተማሪዎች ዝርዝር ማሳያ -->
+@for (enrollment of store.entities(); track enrollment.id) {
+  <div style="margin-bottom: 8px;">
+    {{ enrollment.studentName }} — {{ enrollment.courseName }}
+    <strong>({{ enrollment.status }})</strong>
+
+    @if (enrollment.status === 'Pending') {
+      <button (click)="onApprove(enrollment.id)">Approve</button>
+    }
+  </div>
+}
+
+<!-- 3. ኢረር ከተከሰተ የሚታይ -->
+@if (store.error()) {
+  <div style="color: red;">
+    {{ store.error() }}
+  </div>
+}

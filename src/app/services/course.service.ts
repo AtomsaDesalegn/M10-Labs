@@ -7,7 +7,7 @@ import { Course, CourseDetail, PagedResponse} from "../models/course.model";
 
 export class CourseService {
     private http = inject(HttpClient);
-    private baseUrl = "https://localhost:5001/api/courses";
+    private baseUrl = "http://localhost:5238/api/courses";
 
     getAll(page = 1, pageSize = 50){
         return this.http   
