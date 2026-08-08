@@ -1,13 +1,15 @@
-import { Service, inject } from "@angular/core";
+import { Injectable, inject } from "@angular/core";
 import { HttpClient } from "@angular/common/http";
 import { map } from "rxjs/operators";
 import { Course, CourseDetail, PagedResponse} from "../models/course.model";
 
-@Service()
+@Injectable({
+    providedIn: 'root'
+})
 
 export class CourseService {
     private http = inject(HttpClient);
-    private baseUrl = "http://localhost:5238/api/courses";
+    private baseUrl = "http://localhost:5238/api/v2/courses";
 
     getAll(page = 1, pageSize = 50){
         return this.http   

@@ -5,6 +5,6 @@ export interface Enrollment{
     courseId: number;
     courseName: string;
     status: 'Pending' | 'Approved' | 'Rejected';
-    entrolledAt: string;
+    enrolledAt: string;
 }
 

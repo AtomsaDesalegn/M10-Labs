@@ -1,8 +1,32 @@
+.dashboard{
+  border: 1px solid #ccc;
+  margin-bottom: 10px;
+  font-family: Arial;
+}
+.dashboard h1{
+  text-align: center;
+}
+.dashboard p{
+  margin-left: 10px;
+}
+.dashboard p span{
+  text-decoration: dotted;
+}
+.dashboard button{
+  margin-left: auto;
+  margin-right: auto;
+  display: block;
+  color: green;
+  background: #fff;
+  padding: 5px 8px;
+  border-radius: 3px;
+  border: 1px solid green;
+  margin-bottom: 10px;
+  cursor: pointer;
+
+}
 h2 {
-  color: red;
-  border: 1px solid red;
+  text-align: center;
+  color: green;
 }
 
-// .catalog-header {
-//   color: red;
-// }

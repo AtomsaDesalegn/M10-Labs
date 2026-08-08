@@ -18,17 +18,8 @@ import { Enrollment } from '../models/enrollment.model';
 
 export const EnrollmentStore = signalStore(
   { providedIn: 'root' },
-
-  // withState adds simple properties alongside the entity collection
   withState({ isLoading: false, error: null as string | null }),
-
-  // withEntities creates an O(1) ID-indexed dictionary for the enrollment collection.
-  // Internally, it stores { ids: string[], entityMap: Record }
-  // so lookups and updates by ID are instant — no array scanning.
   withEntities<Enrollment>(),
-
-  // withComputed creates read-only derived signals that update automatically.
-  // pendingCount recalculates every time the entity collection changes.
   withComputed((store) => ({
     pendingCount: computed(
       () => store.entities().filter((e) => e.status === 'Pending').length
@@ -36,12 +27,6 @@ export const EnrollmentStore = signalStore(
   })),
 
   withMethods((store, api = inject(EnrollmentService)) => ({
-    // Loading Data
-    // Why concatMap here? Because concatMap processes one emission at a time
-    // in strict order. If something triggers loadEnrollments() twice quickly,
-    // concatMap waits for the first HTTP response before starting the second.
-    // switchMap would cancel the first request (data loss risk).
-    // mergeMap would run both in parallel (race condition risk).
     loadEnrollments: rxMethod<void>(
       pipe(
         tap(() => patchState(store, { isLoading: true, error: null })),
@@ -61,12 +46,6 @@ export const EnrollmentStore = signalStore(
         )
       )
     ),
-
-    // Optimistic Approve
-    // Step 1: Instantly flip the status to "Approved" in the store.
-    // Every component reading from the store sees the change immediately.
-    // Step 2: Send the approval to the server.
-    // Step 3: If the server rejects it, roll back the status to "Pending."
     approveEnrollment: rxMethod<string>(
       pipe(
         tap((id) => {
