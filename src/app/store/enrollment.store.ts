@@ -1,3 +1,4 @@
+// File: src/app/store/enrollment.store.ts
 import { computed, inject } from '@angular/core';
 import {
   signalStore,
@@ -12,8 +13,9 @@ import {
   updateEntity,
 } from '@ngrx/signals/entities';
 import { rxMethod } from '@ngrx/signals/rxjs-interop';
-import { pipe, concatMap, tap, catchError, EMPTY } from 'rxjs';
+import { pipe, concatMap, tap, catchError, switchMap, EMPTY } from 'rxjs';
 import { EnrollmentService } from '../services/enrollment';
+import { LiveSyncService } from '../services/live-async';
 import { Enrollment } from '../models/enrollment.model';
 
 export const EnrollmentStore = signalStore(
@@ -26,52 +28,76 @@ export const EnrollmentStore = signalStore(
     ),
   })),
 
-  withMethods((store, api = inject(EnrollmentService)) => ({
-    loadEnrollments: rxMethod<void>(
-      pipe(
-        tap(() => patchState(store, { isLoading: true, error: null })),
-        concatMap(() =>
-          api.getAll().pipe(
-            tap((rows) =>
-              patchState(store, setAllEntities(rows), { isLoading: false })
-            ),
-            catchError((err) => {
-              patchState(store, {
-                isLoading: false,
-                error: err.message || 'Failed to load enrollments',
-              });
-              return EMPTY; // EMPTY completes silently so the rxMethod pipeline survives
-            })
+  withMethods(
+    (
+      store,
+      api = inject(EnrollmentService),
+      sync = inject(LiveSyncService)
+    ) => ({
+      // Listens to SignalR live sync stream and updates store state automatically
+      listenForLiveUpdates: rxMethod<void>(
+        pipe(
+          tap(() => sync.connect()),
+          switchMap(() => sync.events$),
+          tap((event) => {
+            patchState(
+              store,
+              updateEntity({
+                id: event.id,
+                changes: { status: event.status },
+              })
+            );
+          })
+        )
+      ),
+
+      loadEnrollments: rxMethod<void>(
+        pipe(
+          tap(() => patchState(store, { isLoading: true, error: null })),
+          concatMap(() =>
+            api.getAll().pipe(
+              tap((rows) =>
+                patchState(store, setAllEntities(rows), { isLoading: false })
+              ),
+              catchError((err) => {
+                patchState(store, {
+                  isLoading: false,
+                  error: err.message || 'Failed to load enrollments',
+                });
+                return EMPTY; // EMPTY completes silently so the rxMethod pipeline survives
+              })
+            )
           )
         )
-      )
-    ),
-    approveEnrollment: rxMethod<string>(
-      pipe(
-        tap((id) => {
-          // Optimistic update — the UI reacts before the network round-trip completes
-          patchState(
-            store,
-            updateEntity({ id, changes: { status: 'Approved' } })
-          );
-        }),
-        concatMap((id) =>
-          api.approve(id).pipe(
-            catchError((err) => {
-              // Server said no — restore the previous state
-              patchState(
-                store,
-                updateEntity({ id, changes: { status: 'Pending' } })
-              );
-              patchState(store, {
-                error:
-                  'Server rejected the approval. Check enrollment constraints.',
-              });
-              return EMPTY;
-            })
+      ),
+
+      approveEnrollment: rxMethod<string>(
+        pipe(
+          tap((id) => {
+            // Optimistic update — the UI reacts before the network round-trip completes
+            patchState(
+              store,
+              updateEntity({ id, changes: { status: 'Approved' } })
+            );
+          }),
+          concatMap((id) =>
+            api.approve(id).pipe(
+              catchError((err) => {
+                // Server said no — restore the previous state
+                patchState(
+                  store,
+                  updateEntity({ id, changes: { status: 'Pending' } })
+                );
+                patchState(store, {
+                  error:
+                    'Server rejected the approval. Check enrollment constraints.',
+                });
+                return EMPTY;
+              })
+            )
           )
         )
-      )
-    ),
-  }))
+      ),
+    })
+  )
 );

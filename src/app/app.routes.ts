@@ -52,8 +52,14 @@ export const routes: Routes = [
   },
   // ... your existing routes (enrollment-list, etc.)
   {
-    path: '',
+    path: 'enrollment-list',
     redirectTo: 'dashboard',
     pathMatch: 'full',
+  },
+  {
+    path: 'grade-submission',
+    loadComponent: () =>
+      import('./features/grade-submission/grade-submission.component')
+        .then(m => m.GradeSubmissionComponent)
   },
 ];

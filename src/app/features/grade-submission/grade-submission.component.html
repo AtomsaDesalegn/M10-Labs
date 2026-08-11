@@ -1,0 +1,74 @@
+<div class="max-w-md mx-auto my-8 p-6 bg-white rounded-xl shadow-md border border-gray-100">
+  
+  <!-- Header Title -->
+  <div class="mb-6 border-b pb-4">
+    <h2 class="text-2xl font-bold text-gray-800">Grade Submission Form</h2>
+    <p class="text-sm text-gray-500 mt-1">Instructor Midterm Grading</p>
+  </div>
+
+  <!-- Form Start -->
+  <form [formGroup]="gradeForm" (ngSubmit)="onSubmit()" class="flex flex-col gap-4">
+
+    <!-- 1. Student ID Field -->
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Student ID</mat-label>
+      <input matInput type="number" formControlName="studentId" placeholder="Enter student ID">
+      
+      @if (gradeForm.controls.studentId.hasError('required')) {
+        <mat-error>Student ID is required</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- 2. Course ID Field -->
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Course ID</mat-label>
+      <input matInput type="number" formControlName="courseId" placeholder="Enter course ID">
+      
+      @if (gradeForm.controls.courseId.hasError('required')) {
+        <mat-error>Course ID is required</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- 3. Score Field -->
+    <mat-form-field appearance="outline" class="w-full">
+      <mat-label>Score (0-100)</mat-label>
+      <input matInput type="number" formControlName="score" placeholder="Enter score">
+      
+      @if (gradeForm.controls.score.hasError('required')) {
+        <mat-error>Score is required</mat-error>
+      } @else if (gradeForm.controls.score.hasError('min') || gradeForm.controls.score.hasError('max')) {
+        <mat-error>Score must be between 0 and 100</mat-error>
+      }
+    </mat-form-field>
+
+    <!-- 4. Submission Status Message -->
+    @if (submissionStatus) {
+      <div 
+        class="p-3 rounded-lg text-sm font-medium transition-all duration-200"
+        [class.bg-blue-50]="isSubmitting"
+        [class.text-blue-700]="isSubmitting"
+        [class.bg-green-50]="!isSubmitting && submissionStatus.includes('successfully')"
+        [class.text-green-700]="!isSubmitting && submissionStatus.includes('successfully')"
+        [class.bg-red-50]="!isSubmitting && submissionStatus.includes('failed')"
+        [class.text-red-700]="!isSubmitting && submissionStatus.includes('failed')">
+        {{ submissionStatus }}
+      </div>
+    }
+
+    <!-- 5. Submit Button with Spinner -->
+    <button 
+      mat-raised-button 
+      color="primary" 
+      type="submit" 
+      class="w-full py-2 flex items-center justify-center gap-2"
+      [disabled]="gradeForm.invalid || isSubmitting">
+      
+      @if (isSubmitting) {
+        <mat-spinner diameter="20" class="inline-block"></mat-spinner>
+      }
+      
+      <span>Submit Final Grade</span>
+    </button>
+
+  </form>
+</div>
