@@ -1,0 +1,115 @@
+// Define a professional color palette
+$primary-color: #007bff;      // A vibrant, tech-oriented blue
+$primary-hover: #0056b3;      // Darker blue for hover states
+$text-dark: #333333;          // Main text color
+$text-light: #6c757d;         // Secondary text (placeholders, labels)
+$background-light: #f8f9fa;   // Off-white page background
+$card-background: #ffffff;    // Pure white for the login box
+$border-color: #ced4da;       // Subtle border color
+$error-red: #dc3545;          // Error message color
+
+// Mixin for consistent styling
+@mixin flex-center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+// Main container styling
+.login-page-wrapper {
+  @include flex-center;
+  min-height: 100vh;          // Full viewport height
+  background-color: $background-light;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.login-container {
+  background-color: $card-background;
+  padding: 2.5rem 3rem;
+  border-radius: 12px;         // Soft rounded corners
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08); // Smooth, subtle shadow
+  width: 100%;
+  max-width: 400px;           // Limit the width on large screens
+  box-sizing: border-box;
+
+  h2 {
+    margin-top: 0;
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+    color: $text-dark;
+    text-align: center;
+    font-weight: 600;
+  }
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    font-weight: 500;
+    color: $text-dark;
+    font-size: 0.9rem;
+  }
+
+  input {
+    width: 100%;
+    padding: 0.75rem 1rem;      // Comfortable padding inside input
+    font-size: 1rem;
+    border: 1px solid $border-color;
+    border-radius: 6px;         // Rounded inputs
+    box-sizing: border-box;     // Ensure padding doesn't increase width
+    transition: border-color 0.2s, box-shadow 0.2s;
+
+    // Focus state for better UX
+    &:focus {
+      outline: none;
+      border-color: $primary-color;
+      box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+    }
+
+    // Placeholder styling
+    &::placeholder {
+      color: $text-light;
+      opacity: 1;
+    }
+  }
+}
+
+.error-message {
+  margin-top: -0.75rem;        // Pull error message closer to input
+  margin-bottom: 1rem;
+  color: $error-red;
+  font-size: 0.85rem;
+  text-align: left;
+}
+
+button {
+  width: 100%;
+  padding: 0.75rem 1.25rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #ffffff;
+  background-color: $primary-color;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.1s;
+
+  // Hover state
+  &:hover {
+    background-color: $primary-hover;
+  }
+
+  // Active state (clicking)
+  &:active {
+    transform: scale(0.99);    // Subtle press effect
+  }
+
+  // Disabled state (when form is invalid)
+  &:disabled {
+    background-color: lighten($primary-color, 20%);
+    cursor: not-allowed;
+  }
+}

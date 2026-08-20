@@ -8,8 +8,6 @@ export const appConfig: ApplicationConfig = {
   providers: [
     provideZonelessChangeDetection(),
     provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(),
-
     provideHttpClient(
       withInterceptors([credentialsInterceptor]),
       withXsrfConfiguration({

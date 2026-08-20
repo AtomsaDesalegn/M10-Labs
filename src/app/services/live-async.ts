@@ -36,7 +36,7 @@ export class LiveSyncService {
 
     // Listen to event sent by backend ITmsHubClient
     this.connection.on(
-      'ReceiveEnrollmentStatusApproved', // Match exact backend method name from ITmsHubClient
+      'ReceiveEnrollmentStatusUpdated', // Match exact backend method name from ITmsHubClient
       (enrollmentId: number | string, status: string) => {
         this.eventsSubject.next({
           id: enrollmentId.toString(),

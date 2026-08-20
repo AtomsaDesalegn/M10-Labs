@@ -1,11 +1,27 @@
 import { Routes } from '@angular/router';
+import { LoginComponent } from './login/login';
 
 export const routes: Routes = [
+  { path: 'login', component: LoginComponent },
   {
-    path: 'dashboard',
+    path: 'instructor-dashboard',
+    loadComponent: () =>
+      import('./features/instructor-dashboard/instructor-dashboard').then(
+        (m) => m.InstructorDashboardComponent,
+      ),
+  },
+  {
+    path: 'student-dashboard',
     loadComponent: () =>
       import('./features/student-dashboard/student-dashboard.component').then(
         (m) => m.StudentDashboardComponent,
+      ),
+  },
+  {
+    path: 'enrollments',
+    loadComponent: () =>
+      import('./features/enrollment-list/enrollment-list').then(
+        (m) => m.EnrollmentListComponent,
       ),
   },
   {
@@ -15,8 +31,6 @@ export const routes: Routes = [
         (m) => m.CourseDetailComponent,
       ),
   },
-  { path: '', redirectTo: 'dashboard', pathMatch: 'full' },
-
   {
     path: 'enroll',
     loadComponent: () =>
@@ -24,42 +38,15 @@ export const routes: Routes = [
         (m) => m.EnrollmentFormComponent,
       ),
   },
-
-  {
-    path: 'dashboard',
-    loadComponent: () =>
-      import('./features/instructor-dashboard/instructor-dashboard').then(
-        (m) => m.InstructorDashboardComponent,
-      ),
-  },
-  {
-    path: 'enrollments',
-    loadComponent: () =>
-      import('./features/enrollment-list/enrollment-list').then((m) => m.EnrollmentListComponent),
-  },
-  {
-    path: '',
-    redirectTo: 'dashboard',
-    pathMatch: 'full',
-  },
-
-  {
-    path: 'dashboard',
-    loadComponent: () =>
-      import('./features/instructor-dashboard/instructor-dashboard').then(
-        (m) => m.InstructorDashboardComponent,
-      ),
-  },
-  // ... your existing routes (enrollment-list, etc.)
-  {
-    path: 'enrollment-list',
-    redirectTo: 'dashboard',
-    pathMatch: 'full',
-  },
   {
     path: 'grade-submission',
     loadComponent: () =>
-      import('./features/grade-submission/grade-submission.component')
-        .then(m => m.GradeSubmissionComponent)
+      import('./features/grade-submission/grade-submission.component').then(
+        (m) => m.GradeSubmissionComponent,
+      ),
   },
+  // Default root path redirects to login
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  // Wildcard must ALWAYS be absolute last
+  { path: '**', redirectTo: 'login' },
 ];

@@ -36,7 +36,7 @@
     <th mat-header-cell *matHeaderCellDef>Actions</th>
     <td mat-cell *matCellDef="let row">
       @if (row.status === 'Pending') {
-        <button (click)="store.approveEnrollment(row.id)">Approve</button>
+        <button (click)="onApprove(row.id)">Approve</button>
       }
     </td>
   </ng-container>

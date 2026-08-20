@@ -40,4 +40,8 @@ export class EnrollmentListComponent {
       this.dataSource.sort = this.sort();
     });
   }
+
+  onApprove(id: string): void {
+    this.store.approveEnrollment(id);
+  }
 }
